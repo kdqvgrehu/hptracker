@@ -19,7 +19,7 @@ import { PesoModule } from './components/PesoModule';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import type { CategoryFilter, MealCategory, TabId, TrackerState } from './types/tracker';
 import { exportTrackerDataJSON, loadFromIndexedDB, saveToIndexedDB } from './utils/db';
-import { DEFAULT_STATE, getTodayStr, shiftDate } from './utils/tracker';
+import { DEFAULT_MAX_CALS, DEFAULT_STATE, getTodayStr, shiftDate } from './utils/tracker';
 
 const TABS: {
   id: TabId;
@@ -202,6 +202,22 @@ export default function App() {
       showToast(comment ? 'Nota guardada' : 'Nota eliminada');
     },
     [activeDate, showToast]
+  );
+
+  const handleUpdateMaxCals = useCallback(
+    (nextMax: number) => {
+      if (!Number.isFinite(nextMax) || nextMax < 100) {
+        showToast('Ingresa al menos 100 kcal');
+        return;
+      }
+      const rounded = Math.round(nextMax);
+      setState((prev) => ({
+        ...prev,
+        maxCals: rounded,
+      }));
+      showToast(`Meta diaria: ${rounded} kcal`);
+    },
+    [showToast]
   );
 
   const handleSavePeso = useCallback(
@@ -433,6 +449,8 @@ export default function App() {
                   onCreateCatalogMeal={handleCreateCatalogMeal}
                   onUpdateCatalogMeal={handleUpdateCatalogMeal}
                   onDeleteCatalogMeal={handleDeleteCatalogMeal}
+                  maxCals={state.maxCals ?? DEFAULT_MAX_CALS}
+                  onUpdateMaxCals={handleUpdateMaxCals}
                 />
               )}
 

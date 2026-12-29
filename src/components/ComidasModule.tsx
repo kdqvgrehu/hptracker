@@ -20,6 +20,8 @@ interface ComidasModuleProps {
   onCreateCatalogMeal: (name: string, cals: number, category: MealCategory) => void;
   onUpdateCatalogMeal: (id: string, name: string, cals: number, category: MealCategory) => void;
   onDeleteCatalogMeal: (id: string) => void;
+  maxCals: number;
+  onUpdateMaxCals: (nextMax: number) => void;
 }
 
 const FILTER_OPTIONS: { id: CategoryFilter; label: string }[] = [
@@ -41,6 +43,8 @@ export function ComidasModule({
   onCreateCatalogMeal,
   onUpdateCatalogMeal,
   onDeleteCatalogMeal,
+  maxCals,
+  onUpdateMaxCals,
 }: ComidasModuleProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [commentInput, setCommentInput] = useState('');
@@ -58,6 +62,11 @@ export function ComidasModule({
   const [editCatCals, setEditCatCals] = useState('');
   const [editCatCategory, setEditCatCategory] = useState<MealCategory>('principal');
 
+  // Edición inline de límite máximo de kcal desde "Estado del plato"
+  const [isEditingMaxCals, setIsEditingMaxCals] = useState(false);
+  const [maxCalsDraft, setMaxCalsDraft] = useState('');
+
+  const safeMaxCals = Math.max(100, Math.round(Number(maxCals) || 2000));
   const totalCals = mealsToday.reduce((sum, item) => sum + (Number(item.cals) || 0), 0);
   const normalizedSearch = searchQuery.trim().toLowerCase();
   const filteredCatalog = catalog.filter((m) => {
@@ -66,29 +75,33 @@ export function ComidasModule({
     return matchCat && matchSearch;
   });
 
-  const platePct = Math.min(1, totalCals / 2000);
+  const platePct = Math.min(1, totalCals / safeMaxCals);
   const r = 74;
   const circ = 2 * Math.PI * r;
   const offset = circ * (1 - platePct);
 
-  // Gamificación: el plato se ensucia progresivamente según calorías
+  // Gamificación: el plato se ensucia progresivamente según el % del límite configurado
+  const ratio = totalCals / safeMaxCals;
   const dirtyLevel =
     totalCals === 0
       ? 0
-      : totalCals <= 700
+      : ratio <= 0.35
         ? 1
-        : totalCals <= 1300
+        : ratio <= 0.65
           ? 2
-          : totalCals <= 2000
+          : ratio <= 1
             ? 3
             : 4;
+
+  const formattedMaxShort =
+    safeMaxCals % 1000 === 0 ? `${safeMaxCals / 1000}k` : `${safeMaxCals}`;
 
   const dirtyMeta = [
     { label: 'Impecable', tone: 'wood-engraved-muted' },
     { label: 'Con migas', tone: 'wood-engraved-muted' },
     { label: 'Con salsa', tone: 'wood-engraved' },
     { label: 'Muy usado', tone: 'wood-engraved font-semibold' },
-    { label: '¡Plato suciazo! (+2k)', tone: 'wood-engraved-alert font-bold' },
+    { label: `¡Plato suciazo! (+${formattedMaxShort})`, tone: 'wood-engraved-alert font-bold' },
   ][dirtyLevel];
 
   const ringColor = dirtyLevel === 4 ? '#c93e30' : '#4a3827';
@@ -577,10 +590,71 @@ export function ComidasModule({
           </svg>
         </div>
 
-        {/* Estado grabado directamente en la madera */}
-        <p className={`text-xs tracking-wide tabular-nums ${dirtyMeta.tone}`}>
-          Estado del plato · {dirtyMeta.label}
-        </p>
+        {/* Estado grabado directamente en la madera — tocable para cambiar el límite de kcal */}
+        <button
+          type="button"
+          onClick={() => {
+            if (isEditingMaxCals) {
+              setIsEditingMaxCals(false);
+            } else {
+              setMaxCalsDraft(String(safeMaxCals));
+              setIsEditingMaxCals(true);
+            }
+          }}
+          aria-expanded={isEditingMaxCals}
+          title="Toca para modificar el máximo de kcal"
+          className={`tap-press inline-flex items-center gap-1.5 text-xs tracking-wide tabular-nums cursor-pointer px-2.5 py-1 rounded-xl ${dirtyMeta.tone}`}
+        >
+          <span>
+            Estado del plato · {dirtyMeta.label} · máx {safeMaxCals}
+          </span>
+          <Pencil className="w-3 h-3 opacity-75 shrink-0" />
+        </button>
+
+        {isEditingMaxCals && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const parsed = Number(maxCalsDraft);
+              if (!Number.isFinite(parsed) || parsed < 100) return;
+              onUpdateMaxCals(parsed);
+              setIsEditingMaxCals(false);
+            }}
+            className="neu-warm-card rounded-2xl p-3 flex items-center gap-2 w-full max-w-[300px]"
+          >
+            <input
+              type="number"
+              min="100"
+              step="50"
+              autoFocus
+              required
+              value={maxCalsDraft}
+              onChange={(e) => setMaxCalsDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setIsEditingMaxCals(false);
+              }}
+              placeholder="2000"
+              aria-label="Límite máximo de kcal diarias"
+              className="neu-warm-well font-instrument flex-1 min-w-0 text-xs px-3 py-2 rounded-xl text-center focus:outline-none"
+            />
+            <span className="text-[11px] font-medium text-[#6b5d4e] shrink-0">kcal</span>
+            <button
+              type="submit"
+              className="neu-espresso-btn tap-press px-3 py-2 rounded-xl text-[11px] font-semibold flex items-center gap-1 min-h-[34px] shrink-0"
+            >
+              <Check className="w-3 h-3" />
+              <span>OK</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsEditingMaxCals(false)}
+              aria-label="Cancelar"
+              className="neu-warm-btn tap-press w-8 h-8 rounded-xl flex items-center justify-center text-[#6b5d4e] shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </form>
+        )}
       </div>
 
       {/* Consumido hoy — tarjeta cerámica neumórfica opaca */}

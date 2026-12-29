@@ -562,11 +562,11 @@
     8px 12px 26px rgba(0, 0, 0, 0.72);
 }
 
-/* Transición direccional ligera (solo GPU: transform + opacity, fluida en iOS Safari) */
+/* Transición direccional visible y ligera (solo GPU: transform + opacity, fluida en iOS Safari) */
 @keyframes tab-slide-from-right {
   from {
-    opacity: 0.01;
-    transform: translate3d(22px, 0, 0);
+    opacity: 0.25;
+    transform: translate3d(72px, 0, 0);
   }
   to {
     opacity: 1;
@@ -576,8 +576,8 @@
 
 @keyframes tab-slide-from-left {
   from {
-    opacity: 0.01;
-    transform: translate3d(-22px, 0, 0);
+    opacity: 0.25;
+    transform: translate3d(-72px, 0, 0);
   }
   to {
     opacity: 1;
@@ -586,16 +586,16 @@
 }
 
 .tab-enter-right {
-  animation: tab-slide-from-right 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tab-slide-from-right 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .tab-enter-left {
-  animation: tab-slide-from-left 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tab-slide-from-left 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Indicador deslizante solo por transform (sin repintar box-shadow en WebKit) */
 .dock-indicator {
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Burbujas sutiles */

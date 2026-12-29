@@ -1,12 +1,14 @@
 import type { TrackerState } from '../types/tracker';
 
 export const STORAGE_KEY = 'mytracker_v1';
+export const DEFAULT_MAX_CALS = 2000;
 
 export const DEFAULT_STATE: TrackerState = {
   pesos: {},
   agua: {},
   catalogo: [],
   comidas: {},
+  maxCals: DEFAULT_MAX_CALS,
 };
 
 export function loadTrackerState(): TrackerState {
@@ -14,11 +16,13 @@ export function loadTrackerState(): TrackerState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return { ...DEFAULT_STATE };
     const parsed = JSON.parse(raw) as Partial<TrackerState>;
+    const rawMax = Number(parsed.maxCals);
     return {
       pesos: parsed.pesos && typeof parsed.pesos === 'object' ? parsed.pesos : {},
       agua: parsed.agua && typeof parsed.agua === 'object' ? parsed.agua : {},
       catalogo: Array.isArray(parsed.catalogo) ? parsed.catalogo : [],
       comidas: parsed.comidas && typeof parsed.comidas === 'object' ? parsed.comidas : {},
+      maxCals: Number.isFinite(rawMax) && rawMax >= 100 ? Math.round(rawMax) : DEFAULT_MAX_CALS,
     };
   } catch {
     return { ...DEFAULT_STATE };

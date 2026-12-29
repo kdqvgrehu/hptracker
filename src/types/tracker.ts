@@ -22,4 +22,5 @@ export interface TrackerState {
   agua: Record<string, number>;
   catalogo: CatalogMeal[];
   comidas: Record<string, LoggedMeal[]>;
+  maxCals?: number;
 }

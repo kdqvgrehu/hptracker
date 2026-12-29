@@ -1,5 +1,11 @@
 import type { TrackerState } from '../types/tracker';
-import { DEFAULT_STATE, STORAGE_KEY, loadTrackerState, saveTrackerState } from './tracker';
+import {
+  DEFAULT_MAX_CALS,
+  DEFAULT_STATE,
+  STORAGE_KEY,
+  loadTrackerState,
+  saveTrackerState,
+} from './tracker';
 
 const DB_NAME = 'mytracker_db';
 const DB_VERSION = 1;
@@ -11,11 +17,13 @@ function normalizeState(raw: unknown): TrackerState {
     return { ...DEFAULT_STATE };
   }
   const parsed = raw as Partial<TrackerState>;
+  const rawMax = Number(parsed.maxCals);
   return {
     pesos: parsed.pesos && typeof parsed.pesos === 'object' ? parsed.pesos : {},
     agua: parsed.agua && typeof parsed.agua === 'object' ? parsed.agua : {},
     catalogo: Array.isArray(parsed.catalogo) ? parsed.catalogo : [],
     comidas: parsed.comidas && typeof parsed.comidas === 'object' ? parsed.comidas : {},
+    maxCals: Number.isFinite(rawMax) && rawMax >= 100 ? Math.round(rawMax) : DEFAULT_MAX_CALS,
   };
 }
 
