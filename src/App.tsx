@@ -35,6 +35,7 @@ export default function App() {
   const [state, setState] = useState<TrackerState>(DEFAULT_STATE);
   const [isHydrated, setIsHydrated] = useState(false);
   const [activeTab, setActiveTab] = useState<TabId>('comidas');
+  const [slideDir, setSlideDir] = useState<'left' | 'right' | null>(null);
   const [activeDate, setActiveDate] = useState<string>(() => getTodayStr());
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('todos');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -257,42 +258,46 @@ export default function App() {
   const isToday = activeDate === getTodayStr();
   const isLightWorld = activeTab === 'peso';
   const isWarmWorld = activeTab === 'comidas';
+  const worldClass = isWarmWorld
+    ? 'world-wood-table'
+    : isLightWorld
+      ? 'world-scale-surface'
+      : 'world-thermos-stage';
   const tabIndex = Math.max(
     0,
     TABS.findIndex((t) => t.id === activeTab)
   );
-  const trackTransform = `translate3d(-${tabIndex * (100 / 3)}%, 0, 0)`;
+  const slideClass =
+    slideDir === 'right'
+      ? 'tab-enter-right'
+      : slideDir === 'left'
+        ? 'tab-enter-left'
+        : '';
 
-  const handleSelectTab = useCallback((id: TabId) => {
-    setActiveTab(id);
-    if (window.scrollY > 36) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }, []);
+  const handleSelectTab = useCallback(
+    (id: TabId) => {
+      if (id === activeTab) return;
+      const fromIdx = TABS.findIndex((t) => t.id === activeTab);
+      const toIdx = TABS.findIndex((t) => t.id === id);
+      setSlideDir(toIdx > fromIdx ? 'right' : 'left');
+      setActiveTab(id);
+      if (window.scrollY > 36) {
+        window.scrollTo(0, 0);
+      }
+    },
+    [activeTab]
+  );
 
   return (
     <div className="min-h-[100dvh] w-full flex justify-center">
-      <div className="relative w-full max-w-[430px] min-h-[100dvh] flex flex-col overflow-x-clip shadow-[0_0_80px_rgba(0,0,0,0.55)]">
-        {/* Fondo deslizante sincronizado entre los 3 mundos */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden z-0"
-        >
-          <div
-            className="flex h-full w-[300%] world-slide-track"
-            style={{ transform: trackTransform }}
-          >
-            <div className="w-1/3 h-full shrink-0 world-wood-table" />
-            <div className="w-1/3 h-full shrink-0 world-scale-surface" />
-            <div className="w-1/3 h-full shrink-0 world-thermos-stage" />
-          </div>
-        </div>
-
+      <div
+        className={`relative w-full max-w-[430px] min-h-[100dvh] flex flex-col overflow-x-clip shadow-[0_0_80px_rgba(0,0,0,0.55)] ${worldClass}`}
+      >
         {/* Header neumórfico adaptado a cada mundo */}
-        <header className="relative pt-ios-safe px-4 pt-3 pb-1.5 space-y-2.5 z-20">
+        <header className="pt-ios-safe px-4 pt-3 pb-1.5 space-y-2.5 z-20">
           <div className="flex items-center justify-between gap-2">
             <h1
-              className={`font-display text-lg font-semibold tracking-tight truncate transition-colors duration-300 ${
+              className={`font-display text-lg font-semibold tracking-tight truncate ${
                 isLightWorld
                   ? 'text-[#1e2126]'
                   : 'text-[#fbf8f3] [text-shadow:0_1px_4px_rgba(0,0,0,0.4)]'
@@ -332,7 +337,7 @@ export default function App() {
 
           {/* Selector de día neumórfico hundido */}
           <div
-            className={`flex items-center gap-1.5 rounded-2xl p-1.5 transition-[background,box-shadow] duration-300 ${
+            className={`flex items-center gap-1.5 rounded-2xl p-1.5 ${
               isLightWorld
                 ? 'neu-scale-inset'
                 : isWarmWorld
@@ -402,7 +407,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="relative z-10 flex-1 overflow-x-clip">
+        <main className="flex-1 overflow-x-clip">
           {!isHydrated ? (
             <div className="flex items-center justify-center py-24">
               <p
@@ -414,19 +419,8 @@ export default function App() {
               </p>
             </div>
           ) : (
-            <div
-              className="flex items-start w-[300%] world-slide-track"
-              style={{ transform: trackTransform }}
-            >
-              <div
-                aria-hidden={activeTab !== 'comidas'}
-                inert={activeTab !== 'comidas'}
-                className={`w-1/3 shrink-0 world-panel ${
-                  activeTab === 'comidas'
-                    ? 'opacity-100 scale-100'
-                    : 'opacity-75 scale-[0.985] pointer-events-none max-h-[100dvh] overflow-hidden'
-                }`}
-              >
+            <div key={activeTab} className={slideClass}>
+              {activeTab === 'comidas' && (
                 <ComidasModule
                   activeDate={activeDate}
                   mealsToday={state.comidas[activeDate] || []}
@@ -440,17 +434,9 @@ export default function App() {
                   onUpdateCatalogMeal={handleUpdateCatalogMeal}
                   onDeleteCatalogMeal={handleDeleteCatalogMeal}
                 />
-              </div>
+              )}
 
-              <div
-                aria-hidden={activeTab !== 'peso'}
-                inert={activeTab !== 'peso'}
-                className={`w-1/3 shrink-0 world-panel ${
-                  activeTab === 'peso'
-                    ? 'opacity-100 scale-100'
-                    : 'opacity-75 scale-[0.985] pointer-events-none max-h-[100dvh] overflow-hidden'
-                }`}
-              >
+              {activeTab === 'peso' && (
                 <PesoModule
                   activeDate={activeDate}
                   pesos={state.pesos}
@@ -458,17 +444,9 @@ export default function App() {
                   onSavePeso={handleSavePeso}
                   onDeletePeso={handleDeletePeso}
                 />
-              </div>
+              )}
 
-              <div
-                aria-hidden={activeTab !== 'agua'}
-                inert={activeTab !== 'agua'}
-                className={`w-1/3 shrink-0 world-panel ${
-                  activeTab === 'agua'
-                    ? 'opacity-100 scale-100'
-                    : 'opacity-75 scale-[0.985] pointer-events-none max-h-[100dvh] overflow-hidden'
-                }`}
-              >
+              {activeTab === 'agua' && (
                 <AguaModule
                   activeDate={activeDate}
                   agua={state.agua}
@@ -476,7 +454,7 @@ export default function App() {
                   onIncrement={handleIncrementAgua}
                   onDecrement={handleDecrementAgua}
                 />
-              </div>
+              )}
             </div>
           )}
         </main>
