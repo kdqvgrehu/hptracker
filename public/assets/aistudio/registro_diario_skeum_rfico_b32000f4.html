@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyTracker - Control Diario</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* ==================== SISTEMA SKEUOMÓRFICO DE HARDWARE ==================== */
+        :root {
+            --light-top: rgba(255, 252, 240, 0.55);
+            --light-top-soft: rgba(255, 252, 240, 0.18);
+            --shadow-dark: rgba(12, 11, 9, 0.72);
+            --shadow-ambient: rgba(0, 0, 0, 0.48);
+            /* Textura procedural de ruido (feTurbulence) en SVG data URI */
+            --noise-tex: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+        }
+
+        body {
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background:
+                var(--noise-tex),
+                radial-gradient(ellipse at 50% -10%, #44403a 0%, #24221f 48%, #131210 100%);
+            color: #e8e4dc;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Chasis físico principal: aluminio anodizado cálido cepillado */
+        .chassis {
+            position: relative;
+            background:
+                var(--noise-tex),
+                repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px),
+                linear-gradient(175deg, #c7c1b4 0%, #a39d90 28%, #857f73 72%, #686359 100%);
+            border: 1px solid #4d4942;
+            border-top-color: #dfd9cc;
+            box-shadow:
+                0 2px 3px rgba(0, 0, 0, 0.65),
+                0 28px 60px rgba(0, 0, 0, 0.78),
+                inset 0 1px 0 rgba(255, 253, 245, 0.75),
+                inset 0 2px 4px rgba(255, 255, 255, 0.25),
+                inset 0 -3px 6px rgba(20, 18, 15, 0.45),
+                inset 0 -1px 0 rgba(35, 32, 28, 0.65);
+            color: #24221f;
+        }
+
+        /* Línea de separación biselada (1px oscuro + 1px claro) */
+        .bevel-divider {
+            height: 2px;
+            border-top: 1px solid rgba(25, 22, 18, 0.45);
+            border-bottom: 1px solid rgba(255, 253, 245, 0.52);
+        }
+
+        /* Tipografía grabada (letterpress) */
+        .engraved-light {
+            color: #2e2b26;
+            text-shadow: 0 1px 0 rgba(255, 252, 242, 0.65);
+        }
+        .engraved-dark {
+            color: #e9e4d9;
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        /* Micro-hardware: LED indicador con resplandor */
+        .led {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 9999px;
+            border: 1px solid rgba(0, 0, 0, 0.65);
+            background: radial-gradient(circle at 35% 30%, #ffe699 0%, #f59e0b 45%, #8a4b00 100%);
+            box-shadow:
+                0 0 6px rgba(245, 158, 11, 0.85),
+                0 0 12px rgba(245, 158, 11, 0.35),
+                inset 0 1px 1px rgba(255, 255, 255, 0.8);
+        }
+        .led-green {
+            background: radial-gradient(circle at 35% 30%, #c8ffba 0%, #4ade80 45%, #166534 100%);
+            box-shadow:
+                0 0 6px rgba(74, 222, 128, 0.85),
+                0 0 12px rgba(74, 222, 128, 0.35),
+                inset 0 1px 1px rgba(255, 255, 255, 0.8);
+        }
+        .led-blue {
+            background: radial-gradient(circle at 35% 30%, #bae6fd 0%, #38bdf8 45%, #075985 100%);
+            box-shadow:
+                0 0 6px rgba(56, 189, 248, 0.85),
+                0 0 12px rgba(56, 189, 248, 0.35),
+                inset 0 1px 1px rgba(255, 255, 255, 0.8);
+        }
+
+        /* Pantalla LCD/LED hundida con reflejo de cristal */
+        .lcd-screen {
+            position: relative;
+            background:
+                linear-gradient(180deg, rgba(255,255,255,0.06) 0%, transparent 28%),
+                linear-gradient(180deg, #090908 0%, #171614 52%, #0c0b0a 100%);
+            border: 2px solid #262421;
+            box-shadow:
+                0 1px 0 rgba(255, 252, 242, 0.52),
+                0 -1px 0 rgba(0, 0, 0, 0.65),
+                inset 0 6px 16px rgba(0, 0, 0, 0.96),
+                inset 0 1px 3px rgba(0, 0, 0, 0.9),
+                inset 0 -1px 2px rgba(255, 255, 255, 0.08);
+            color: #fff6e5;
+            text-shadow: 0 0 14px rgba(255, 232, 185, 0.42);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Botones táctiles con 4 capas de sombras apiladas */
+        .btn-tactile {
+            background-image: var(--noise-tex);
+            box-shadow:
+                0 2px 3px rgba(0, 0, 0, 0.58),
+                0 7px 14px rgba(0, 0, 0, 0.38),
+                inset 0 1px 0 rgba(255, 255, 255, 0.68),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.34);
+            transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.12s ease;
+        }
+        .btn-tactile:hover { filter: brightness(1.04); }
+        .btn-tactile:active {
+            transform: translateY(1px);
+            filter: brightness(0.95);
+            box-shadow:
+                0 0 1px rgba(0, 0, 0, 0.55),
+                inset 0 3px 7px rgba(0, 0, 0, 0.55),
+                inset 0 1px 2px rgba(0, 0, 0, 0.45),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.25);
+        }
+
+        .btn-green {
+            background:
+                var(--noise-tex),
+                radial-gradient(circle at 50% 18%, #a6e891 0%, #6abf59 52%, #3f8732 100%);
+            color: #142c10;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.42);
+            border: 1px solid #2f6925;
+        }
+        .btn-amber {
+            background:
+                var(--noise-tex),
+                radial-gradient(circle at 50% 18%, #ffda99 0%, #e6a345 55%, #b5741e 100%);
+            color: #362104;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+            border: 1px solid #8a5612;
+        }
+        .btn-red {
+            background:
+                var(--noise-tex),
+                radial-gradient(circle at 50% 18%, #f5847a 0%, #d44639 55%, #94261c 100%);
+            color: #fff5f2;
+            text-shadow: 0 -1px 0 rgba(70, 12, 8, 0.75);
+            border: 1px solid #6e1a12;
+        }
+        .btn-dark {
+            background:
+                var(--noise-tex),
+                linear-gradient(180deg, #4a4640 0%, #2f2c28 55%, #1e1c19 100%);
+            color: #f0ebe1;
+            text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
+            border: 1px solid #12110f;
+            box-shadow:
+                0 2px 3px rgba(0, 0, 0, 0.65),
+                0 5px 10px rgba(0, 0, 0, 0.35),
+                inset 0 1px 0 rgba(255, 255, 255, 0.22),
+                inset 0 -2px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Ranura / panel hundido en el chasis */
+        .recessed {
+            background:
+                var(--noise-tex),
+                linear-gradient(180deg, #757066 0%, #8f897e 45%, #9c968a 100%);
+            border: 1px solid rgba(40, 36, 30, 0.38);
+            box-shadow:
+                inset 0 3px 7px rgba(0, 0, 0, 0.38),
+                inset 0 1px 2px rgba(0, 0, 0, 0.3),
+                0 1px 0 rgba(255, 253, 245, 0.48);
+        }
+
+        /* Barra de agua líquida translúcida con reflejo superior */
+        .water-bar-fill {
+            background:
+                linear-gradient(180deg, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0.08) 38%, transparent 50%),
+                linear-gradient(180deg, #7cd4ff 0%, #2894d6 55%, #136294 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.72),
+                inset 0 -2px 4px rgba(8, 48, 76, 0.45),
+                0 0 10px rgba(43, 149, 214, 0.62);
+        }
+
+        /* ==================== MESA DE MADERA (COMIDAS) ==================== */
+        .table-surface {
+            background:
+                var(--noise-tex),
+                repeating-linear-gradient(90deg, rgba(40, 22, 10, 0.08) 0px, rgba(40, 22, 10, 0.08) 2px, transparent 2px, transparent 9px),
+                linear-gradient(175deg, #8b5e3c 0%, #6f4629 52%, #4e2f1a 100%);
+            border: 1px solid #331e10;
+            border-top-color: #a8764e;
+            box-shadow:
+                inset 0 2px 6px rgba(255, 220, 180, 0.18),
+                inset 0 -6px 14px rgba(0, 0, 0, 0.48),
+                0 4px 12px rgba(0, 0, 0, 0.45);
+        }
+
+        .ceramic-plate {
+            background:
+                radial-gradient(circle at 35% 30%, #ffffff 0%, #ece7de 62%, #cfc8bc 100%);
+            border: 1px solid #b5afa3;
+            box-shadow:
+                0 10px 22px rgba(0, 0, 0, 0.48),
+                0 2px 4px rgba(0, 0, 0, 0.35),
+                inset 0 2px 5px rgba(255, 255, 255, 0.9),
+                inset 0 -6px 12px rgba(130, 120, 105, 0.35);
+            color: #24221f;
+        }
+        .ceramic-plate-inner {
+            background: radial-gradient(circle at 50% 45%, #faf8f4 0%, #e4dfd5 100%);
+            box-shadow:
+                inset 0 3px 8px rgba(80, 72, 60, 0.28),
+                0 1px 0 rgba(255, 255, 255, 0.85);
+        }
+
+        /* ==================== TERMO GIGANTE (AGUA) ==================== */
+        .thermos-cap {
+            background:
+                var(--noise-tex),
+                linear-gradient(90deg, #1b1917 0%, #46423d 32%, #2f2c28 70%, #141311 100%);
+            border: 1px solid #0d0c0b;
+            box-shadow:
+                0 4px 10px rgba(0, 0, 0, 0.6),
+                inset 0 2px 1px rgba(255, 255, 255, 0.25),
+                inset 0 -3px 5px rgba(0, 0, 0, 0.7);
+        }
+        .thermos-body {
+            background:
+                var(--noise-tex),
+                linear-gradient(90deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.02) 18%, transparent 50%, rgba(0,0,0,0.35) 100%),
+                linear-gradient(180deg, #1f2226 0%, #141618 100%);
+            border: 2px solid #0e0f11;
+            box-shadow:
+                inset 0 8px 20px rgba(0, 0, 0, 0.85),
+                inset 0 -6px 14px rgba(0, 0, 0, 0.7),
+                0 8px 22px rgba(0, 0, 0, 0.55);
+        }
+        .thermos-liquid {
+            background:
+                linear-gradient(90deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.04) 22%, transparent 65%, rgba(0,25,55,0.38) 100%),
+                linear-gradient(180deg, #7cd4ff 0%, #2894d6 40%, #0d4b75 100%);
+            box-shadow:
+                inset 0 3px 0 rgba(255, 255, 255, 0.72),
+                0 -8px 24px rgba(56, 189, 248, 0.5);
+        }
+
+        /* Dock de navegación inferior estilo hardware */
+        .hw-dock {
+            background:
+                var(--noise-tex),
+                linear-gradient(180deg, #2d2a26 0%, #1d1b18 100%);
+            border: 1px solid #0e0d0b;
+            box-shadow:
+                0 14px 32px rgba(0, 0, 0, 0.75),
+                0 2px 4px rgba(0, 0, 0, 0.65),
+                inset 0 1px 0 rgba(255, 255, 255, 0.14),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.6);
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(0.85);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-6 min-h-screen flex justify-center">
+
+    <div class="w-full max-w-md space-y-4">
+
+        <!-- Header superior oscuro estilo app hardware -->
+        <header class="flex items-center justify-between px-1">
+            <div>
+                <h1 class="text-xl font-bold tracking-tight engraved-dark flex items-center gap-2">
+                    MyTracker <span class="led"></span>
+                </h1>
+                <p class="text-[10px] uppercase tracking-widest text-neutral-400">Control diario</p>
+            </div>
+
+            <!-- Selector de Día físico -->
+            <div class="flex items-center gap-1 bg-[#211f1c] border border-[#0e0d0b] rounded-xl px-2 py-1.5 shadow-[inset_0_2px_5px_rgba(0,0,0,0.8),0_1px_0_rgba(255,255,255,0.12)]">
+                <button id="prevDayBtn" class="px-1.5 text-neutral-400 hover:text-white font-bold active:translate-y-[1px]">&lt;</button>
+                <input type="date" id="datePicker" class="text-[11px] font-semibold bg-transparent text-amber-100 focus:outline-none w-[108px]">
+                <button id="nextDayBtn" class="px-1.5 text-neutral-400 hover:text-white font-bold active:translate-y-[1px]">&gt;</button>
+                <button id="todayBtn" class="ml-1 px-2 py-1 btn-tactile btn-amber text-[10px] font-bold rounded-md">HOY</button>
+            </div>
+        </header>
+
+        <!-- Chasis Principal -->
+        <main class="chassis rounded-[2rem] p-5 space-y-5">
+
+            <!-- Notificación Toast -->
+            <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 lcd-screen text-xs px-4 py-2.5 rounded-xl z-50"></div>
+
+            <!-- ==================== SECCIÓN 1: COMIDAS (COMANDA / TABLERO) ==================== -->
+            <section id="tab-comidas" class="tab-content space-y-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider engraved-light flex items-center gap-1.5"><span class="led"></span> Mesa Diaria</span>
+                    <span id="comidasActiveDateLabel" class="text-[11px] font-mono bg-[#262421] text-amber-200 px-2.5 py-0.5 rounded-full shadow-[inset_0_2px_4px_rgba(0,0,0,0.8),0_1px_0_rgba(255,255,255,0.45)]"></span>
+                </div>
+                <div class="bevel-divider"></div>
+
+                <!-- Mesa de madera con Plato de cerámica centrado -->
+                <div class="table-surface rounded-3xl p-4 flex flex-col items-center gap-3">
+                    <div class="ceramic-plate w-44 h-44 rounded-full p-3 flex items-center justify-center">
+                        <div class="ceramic-plate-inner w-full h-full rounded-full flex flex-col items-center justify-center text-center px-2">
+                            <p class="text-[9px] uppercase tracking-widest text-neutral-500 font-bold">Calorías</p>
+                            <p id="totalCaloriasLabel" class="text-2xl font-black tracking-tight text-neutral-900">0 kcal</p>
+                            <div class="w-12 h-[1px] bg-neutral-400/50 my-1"></div>
+                            <p class="text-[9px] uppercase tracking-widest text-neutral-500 font-bold">Platos: <span id="totalComidasCount" class="text-amber-700 font-black">0</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Lo que comí hoy (servido sobre la mesa) -->
+                    <div class="w-full bg-black/30 rounded-2xl p-2.5 space-y-2 border border-black/40 shadow-[inset_0_2px_6px_rgba(0,0,0,0.55)]">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-amber-100/90">Consumido hoy</p>
+                        <div id="comidasHoyList" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+
+                <!-- Lo que comí hoy -->
+                <div class="recessed rounded-2xl p-3 space-y-2">
+                    <p class="text-[10px] font-bold uppercase tracking-wider engraved-light">Consumido hoy</p>
+                    <div id="comidasHoyList" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Filtros por categoría -->
+                <div class="flex gap-1.5">
+                    <button data-cat="todos" class="cat-filter-btn flex-1 py-1.5 rounded-lg text-[11px] font-bold btn-tactile btn-dark">Todos</button>
+                    <button data-cat="principal" class="cat-filter-btn flex-1 py-1.5 rounded-lg text-[11px] font-bold btn-tactile btn-amber">Principal</button>
+                    <button data-cat="snack" class="cat-filter-btn flex-1 py-1.5 rounded-lg text-[11px] font-bold btn-tactile btn-amber">Snack</button>
+                    <button data-cat="bebida" class="cat-filter-btn flex-1 py-1.5 rounded-lg text-[11px] font-bold btn-tactile btn-amber">Bebida</button>
+                </div>
+
+                <!-- Buscador + Catálogo reutilizable -->
+                <div class="recessed rounded-2xl p-3 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-[10px] font-bold uppercase tracking-wider engraved-light">Catálogo rápido</p>
+                        <input type="text" id="searchCatalogo" placeholder="Buscar comida..." class="text-xs px-2.5 py-1 rounded-lg bg-[#262421] text-amber-100 placeholder-neutral-500 border border-[#12110f] focus:outline-none w-36 shadow-[inset_0_2px_4px_rgba(0,0,0,0.75)]">
+                    </div>
+                    <input type="text" id="comentarioAlAgregar" placeholder="Comentario opcional al agregar (ej. sin arroz, porción doble)" class="w-full text-xs px-2.5 py-1.5 rounded-lg bg-[#262421] text-amber-100 placeholder-neutral-500 border border-[#12110f] focus:outline-none shadow-[inset_0_2px_4px_rgba(0,0,0,0.75)]">
+                    <div id="catalogoList" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Crear nuevo platillo para el catálogo -->
+                <form id="newMealForm" class="recessed rounded-2xl p-3 space-y-2">
+                    <p class="text-[10px] font-bold uppercase tracking-wider engraved-light">+ Nuevo platillo al catálogo</p>
+                    <div class="flex gap-2">
+                        <input type="text" id="mealName" required placeholder="Nombre (ej. Pollo a la plancha)" class="flex-1 text-xs px-2.5 py-1.5 rounded-lg bg-[#262421] text-amber-100 placeholder-neutral-500 border border-[#12110f] focus:outline-none shadow-[inset_0_2px_4px_rgba(0,0,0,0.75)]">
+                        <input type="number" id="mealCals" min="0" placeholder="kcal" class="w-20 text-xs px-2 py-1.5 rounded-lg bg-[#262421] text-amber-100 placeholder-neutral-500 border border-[#12110f] focus:outline-none shadow-[inset_0_2px_4px_rgba(0,0,0,0.75)]">
+                    </div>
+                    <div class="flex gap-2">
+                        <select id="mealCategory" class="flex-1 text-xs px-2 py-1.5 rounded-lg bg-[#262421] text-amber-100 border border-[#12110f] focus:outline-none shadow-[inset_0_2px_4px_rgba(0,0,0,0.75)]">
+                            <option value="principal">Plato principal</option>
+                            <option value="snack">Snack</option>
+                            <option value="bebida">Bebida</option>
+                        </select>
+                        <button type="submit" class="px-4 py-1.5 rounded-lg text-xs font-bold btn-tactile btn-green">Guardar</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- ==================== SECCIÓN 2: PESO (BALANZA DIGITAL) ==================== -->
+            <section id="tab-peso" class="tab-content hidden space-y-5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider engraved-light flex items-center gap-1.5"><span class="led led-green"></span> Balanza Digital</span>
+                    <span id="pesoActiveDateLabel" class="text-[11px] font-mono bg-[#262421] text-amber-200 px-2.5 py-0.5 rounded-full shadow-[inset_0_2px_4px_rgba(0,0,0,0.8),0_1px_0_rgba(255,255,255,0.45)]"></span>
+                </div>
+                <div class="bevel-divider"></div>
+
+                <!-- Display LED principal de la balanza -->
+                <div class="lcd-screen rounded-2xl p-4 text-center space-y-1">
+                    <p class="text-[10px] uppercase tracking-widest text-neutral-400">Lectura actual (kg)</p>
+                    <input type="number" id="pesoInput" step="0.1" min="0" placeholder="--.-" class="w-full text-center text-5xl font-bold tracking-widest bg-transparent text-amber-100 placeholder-neutral-700 focus:outline-none">
+                </div>
+
+                <!-- Botones físicos -->
+                <div class="flex gap-3">
+                    <button id="savePesoBtn" class="flex-1 py-3 rounded-xl text-sm font-bold btn-tactile btn-green">GUARDAR PESO</button>
+                    <button id="deletePesoBtn" class="px-4 py-3 rounded-xl text-sm font-bold btn-tactile btn-red">BORRAR</button>
+                </div>
+
+                <!-- Predictor de peso -->
+                <div class="recessed rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <p class="text-[10px] font-bold uppercase tracking-wider engraved-light">Predictor por tendencia</p>
+                        <input type="date" id="predictDateInput" class="text-[11px] px-2 py-1 rounded-lg bg-[#262421] text-amber-100 border border-[#12110f] focus:outline-none shadow-[inset_0_2px_4px_rgba(0,0,0,0.75)]">
+                    </div>
+                    <div id="predictionOutput" class="lcd-screen rounded-xl px-3 py-2 text-xs text-center text-neutral-300">
+                        Agrega al menos 2 registros de peso en días distintos para calcular tu proyección.
+                    </div>
+                </div>
+
+                <!-- Historial de 14 días (rojo intenso si falta) -->
+                <div class="recessed rounded-2xl p-3 space-y-2">
+                    <p class="text-[10px] font-bold uppercase tracking-wider engraved-light">Historial (últimos 14 días)</p>
+                    <div id="pesoHistoryList" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
+                </div>
+            </section>
+
+            <!-- ==================== SECCIÓN 3: AGUA (TERMO MOUNTAIN GEAR) ==================== -->
+            <section id="tab-agua" class="tab-content hidden space-y-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider engraved-light flex items-center gap-1.5"><span class="led led-blue"></span> Mountain Gear 1L</span>
+                    <span id="aguaActiveDateLabel" class="text-[11px] font-mono bg-[#262421] text-sky-300 px-2.5 py-0.5 rounded-full shadow-[inset_0_2px_4px_rgba(0,0,0,0.8),0_1px_0_rgba(255,255,255,0.45)]"></span>
+                </div>
+                <div class="bevel-divider"></div>
+
+                <!-- Termo gigante que se llena completo -->
+                <div class="flex flex-col items-center">
+                    <!-- Tapa del termo -->
+                    <div class="thermos-cap w-28 h-6 rounded-t-xl"></div>
+                    <div class="thermos-cap w-36 h-4 rounded-t-md -mt-[1px]"></div>
+
+                    <!-- Cuerpo del termo (todo el panel se llena de agua) -->
+                    <div class="thermos-body relative w-full rounded-[2rem] overflow-hidden p-5 flex flex-col items-center justify-between min-h-[240px]">
+                        <!-- Agua animada que sube por todo el termo -->
+                        <div id="fullThermosWater" class="thermos-liquid absolute left-0 right-0 bottom-0 transition-all duration-500 ease-out" style="height: 0%;"></div>
+
+                        <!-- Marcas laterales de medición -->
+                        <div class="pointer-events-none absolute right-3 top-6 bottom-6 flex flex-col justify-between text-[9px] font-mono text-white/40 z-10">
+                            <span>4L —</span>
+                            <span>3L —</span>
+                            <span>2L —</span>
+                            <span>1L —</span>
+                        </div>
+
+                        <!-- Display LCD flotante sobre el agua -->
+                        <div class="relative z-10 lcd-screen rounded-2xl px-6 py-3 text-center w-48">
+                            <p class="text-[10px] uppercase tracking-widest text-neutral-400">Meta diaria: 4L</p>
+                            <p id="aguaCountDisplay" class="text-4xl font-bold text-sky-300">0 / 4</p>
+                            <p id="aguaLitersLabel" class="text-[11px] text-neutral-300">0.0 L tomados</p>
+                        </div>
+
+                        <!-- Botones físicos + y - -->
+                        <div class="relative z-10 flex items-center justify-center gap-6 mt-4">
+                            <button id="aguaMinusBtn" class="w-12 h-12 rounded-full text-2xl font-bold btn-tactile btn-amber">−</button>
+                            <button id="aguaPlusBtn" class="w-16 h-16 rounded-full text-3xl font-bold btn-tactile btn-green">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Historial de Agua con barra líquida -->
+                <div class="recessed rounded-2xl p-3 space-y-2">
+                    <p class="text-[10px] font-bold uppercase tracking-wider engraved-light">Historial de hidratación (14 días)</p>
+                    <div id="aguaHistoryList" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Barra de navegación inferior oscura tipo iOS hardware -->
+        <nav class="hw-dock rounded-2xl p-2 flex justify-around gap-1">
+            <button data-tab="comidas" class="tab-btn flex-1 py-2 rounded-xl text-xs font-bold text-amber-300 bg-[#33302c] shadow-[inset_0_2px_5px_rgba(0,0,0,0.65),0_1px_0_rgba(255,255,255,0.12)] transition">🍽 Comidas</button>
+            <button data-tab="peso" class="tab-btn flex-1 py-2 rounded-xl text-xs font-bold text-neutral-400 hover:text-white transition">⚖️ Peso</button>
+            <button data-tab="agua" class="tab-btn flex-1 py-2 rounded-xl text-xs font-bold text-neutral-400 hover:text-white transition">💧 Agua</button>
+        </nav>
+
+    </div>
+
+    <script>
+        // ==================== UTILIDADES DE FECHA ====================
+        function getTodayStr() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function shiftDate(dateStr, deltaDays) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            dt.setDate(dt.getDate() + deltaDays);
+            return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        }
+
+        function formatShortDate(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            return dt.toLocaleDateString('es-PE', { weekday: 'short', day: '2-digit', month: 'short' });
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2000);
+        }
+
+        // ==================== ESTADO & LOCALSTORAGE ====================
+        const STORAGE_KEY = 'mytracker_v1';
+        const defaultData = {
+            pesos: {},      // { 'YYYY-MM-DD': 72.4 }
+            agua: {},       // { 'YYYY-MM-DD': 3 }
+            catalogo: [],   // [{ id, name, cals, category }]
+            comidas: {}     // { 'YYYY-MM-DD': [{ uid, name, cals, category, comment }] }
+        };
+
+        let state = (() => {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? { ...defaultData, ...JSON.parse(raw) } : { ...defaultData };
+            } catch {
+                return { ...defaultData };
+            }
+        })();
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        let activeDate = getTodayStr();
+        let activeCategory = 'todos';
+
+        // ==================== NAVEGACIÓN DE PESTAÑAS ====================
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabSections = document.querySelectorAll('.tab-content');
+
+        function switchTab(tabName) {
+            tabSections.forEach(sec => sec.classList.toggle('hidden', sec.id !== `tab-${tabName}`));
+            tabBtns.forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'tab-btn flex-1 py-2 rounded-xl text-xs font-bold text-amber-300 bg-[#33302c] shadow-[inset_0_2px_5px_rgba(0,0,0,0.65),0_1px_0_rgba(255,255,255,0.12)] transition';
+                } else {
+                    btn.className = 'tab-btn flex-1 py-2 rounded-xl text-xs font-bold text-neutral-400 hover:text-white transition';
+                }
+            });
+        }
+
+        tabBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+        // ==================== SELECTOR DE FECHA ====================
+        const datePicker = document.getElementById('datePicker');
+        datePicker.value = activeDate;
+
+        function setActiveDate(dateStr) {
+            activeDate = dateStr;
+            datePicker.value = activeDate;
+            renderAll();
+        }
+
+        datePicker.addEventListener('change', (e) => {
+            if (e.target.value) setActiveDate(e.target.value);
+        });
+        document.getElementById('prevDayBtn').addEventListener('click', () => setActiveDate(shiftDate(activeDate, -1)));
+        document.getElementById('nextDayBtn').addEventListener('click', () => setActiveDate(shiftDate(activeDate, 1)));
+        document.getElementById('todayBtn').addEventListener('click', () => setActiveDate(getTodayStr()));
+
+        // ==================== RENDER: COMIDAS ====================
+        function renderComidas() {
+            document.getElementById('comidasActiveDateLabel').textContent = formatShortDate(activeDate);
+
+            const hoyList = state.comidas[activeDate] || [];
+            const totalCals = hoyList.reduce((sum, item) => sum + (Number(item.cals) || 0), 0);
+            document.getElementById('totalCaloriasLabel').textContent = `${totalCals} kcal`;
+            document.getElementById('totalComidasCount').textContent = hoyList.length;
+
+            const hoyContainer = document.getElementById('comidasHoyList');
+            if (hoyList.length === 0) {
+                hoyContainer.innerHTML = `<p class="text-[11px] text-[#2e2b26]/70 italic text-center py-2">Sin comidas registradas este día.</p>`;
+            } else {
+                hoyContainer.innerHTML = hoyList.map(item => `
+                    <div class="flex items-center justify-between bg-[#262421] text-amber-50 px-3 py-2 rounded-xl border border-[#12110f] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold truncate">${item.name} <span class="text-amber-300 font-normal">(${item.cals || 0} kcal)</span></p>
+                            <p class="text-[10px] text-neutral-400 uppercase">${item.category}${item.comment ? ` · <span class="italic normal-case text-amber-200">"${item.comment}"</span>` : ''}</p>
+                        </div>
+                        <button onclick="removeMealFromDay('${item.uid}')" class="ml-2 text-red-400 hover:text-red-300 text-xs font-bold px-2 py-1">✕</button>
+                    </div>
+                `).join('');
+            }
+
+            // Catálogo filtrado
+            const search = document.getElementById('searchCatalogo').value.trim().toLowerCase();
+            const filtered = state.catalogo.filter(m => {
+                const matchCat = activeCategory === 'todos' || m.category === activeCategory;
+                const matchSearch = !search || m.name.toLowerCase().includes(search);
+                return matchCat && matchSearch;
+            });
+
+            const catContainer = document.getElementById('catalogoList');
+            if (filtered.length === 0) {
+                catContainer.innerHTML = `<p class="text-[11px] text-[#2e2b26]/70 italic text-center py-2">No hay platillos en el catálogo todavía.</p>`;
+            } else {
+                catContainer.innerHTML = filtered.map(m => `
+                    <div class="flex items-center justify-between bg-[#3b3732] text-amber-50 px-3 py-2 rounded-xl border border-[#1d1b18] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold truncate">${m.name}</p>
+                            <p class="text-[10px] text-neutral-300 uppercase">${m.category} · ${m.cals || 0} kcal</p>
+                        </div>
+                        <button onclick="addMealToDay('${m.id}')" class="ml-2 px-3 py-1 rounded-lg text-[11px] font-bold btn-tactile btn-green">+ Agregar</button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        window.addMealToDay = function(id) {
+            const meal = state.catalogo.find(m => m.id === id);
+            if (!meal) return;
+            const comment = document.getElementById('comentarioAlAgregar').value.trim();
+            if (!state.comidas[activeDate]) state.comidas[activeDate] = [];
+            state.comidas[activeDate].push({
+                uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                name: meal.name,
+                cals: meal.cals,
+                category: meal.category,
+                comment
+            });
+            document.getElementById('comentarioAlAgregar').value = '';
+            saveState();
+            renderComidas();
+            showToast(`Agregado: ${meal.name}`);
+        };
+
+        window.removeMealFromDay = function(uid) {
+            if (!state.comidas[activeDate]) return;
+            state.comidas[activeDate] = state.comidas[activeDate].filter(item => item.uid !== uid);
+            saveState();
+            renderComidas();
+            showToast('Comida eliminada');
+        };
+
+        document.getElementById('newMealForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('mealName').value.trim();
+            const cals = Number(document.getElementById('mealCals').value) || 0;
+            const category = document.getElementById('mealCategory').value;
+            if (!name) return;
+            state.catalogo.push({
+                id: Date.now().toString(36),
+                name,
+                cals,
+                category
+            });
+            document.getElementById('mealName').value = '';
+            document.getElementById('mealCals').value = '';
+            saveState();
+            renderComidas();
+            showToast('Platillo guardado en catálogo');
+        });
+
+        document.getElementById('searchCatalogo').addEventListener('input', renderComidas);
+        document.querySelectorAll('.cat-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeCategory = btn.dataset.cat;
+                document.querySelectorAll('.cat-filter-btn').forEach(b => {
+                    b.classList.toggle('btn-dark', b.dataset.cat === activeCategory);
+                    b.classList.toggle('btn-amber', b.dataset.cat !== activeCategory);
+                });
+                renderComidas();
+            });
+        });
+
+        // ==================== RENDER: PESO & PREDICTOR ====================
+        const predictDateInput = document.getElementById('predictDateInput');
+        predictDateInput.value = shiftDate(getTodayStr(), 7);
+
+        function calculatePrediction() {
+            const targetStr = predictDateInput.value;
+            const out = document.getElementById('predictionOutput');
+            const entries = Object.entries(state.pesos)
+                .map(([date, val]) => ({ t: new Date(date + 'T00:00:00').getTime() / 86400000, y: Number(val) }))
+                .filter(e => !isNaN(e.y))
+                .sort((a, b) => a.t - b.t);
+
+            if (entries.length < 2 || !targetStr) {
+                out.innerHTML = 'Agrega al menos 2 registros de peso en días distintos para calcular tu proyección.';
+                return;
+            }
+
+            // Regresión lineal simple
+            const n = entries.length;
+            const sumX = entries.reduce((s, e) => s + e.t, 0);
+            const sumY = entries.reduce((s, e) => s + e.y, 0);
+            const sumXY = entries.reduce((s, e) => s + e.t * e.y, 0);
+            const sumXX = entries.reduce((s, e) => s + e.t * e.t, 0);
+            const denom = (n * sumXX - sumX * sumX);
+            if (denom === 0) return;
+
+            const slope = (n * sumXY - sumX * sumY) / denom; // kg por día
+            const intercept = (sumY - slope * sumX) / n;
+            const targetT = new Date(targetStr + 'T00:00:00').getTime() / 86400000;
+            const predicted = intercept + slope * targetT;
+            const rateWeek = slope * 7;
+
+            out.innerHTML = `Proyección para <span class="text-amber-300 font-bold">${formatShortDate(targetStr)}</span>: <span class="text-lg font-bold text-green-400">${predicted.toFixed(1)} kg</span> <span class="text-[10px] text-neutral-400 block">(Ritmo: ${rateWeek >= 0 ? '+' : ''}${rateWeek.toFixed(2)} kg/semana)</span>`;
+        }
+
+        function renderPeso() {
+            document.getElementById('pesoActiveDateLabel').textContent = formatShortDate(activeDate);
+            const val = state.pesos[activeDate];
+            document.getElementById('pesoInput').value = val !== undefined ? val : '';
+
+            const list = document.getElementById('pesoHistoryList');
+            const today = getTodayStr();
+            let html = '';
+            for (let i = 0; i < 14; i++) {
+                const d = shiftDate(today, -i);
+                const w = state.pesos[d];
+                if (w !== undefined) {
+                    html += `
+                        <div onclick="setActiveDate('${d}')" class="cursor-pointer flex items-center justify-between px-3 py-2 rounded-xl bg-[#262421] text-amber-50 border border-[#12110f] text-xs">
+                            <span>${formatShortDate(d)}</span>
+                            <span class="font-bold text-green-400">${Number(w).toFixed(1)} kg</span>
+                        </div>`;
+                } else {
+                    html += `
+                        <div onclick="setActiveDate('${d}')" class="cursor-pointer flex items-center justify-between px-3 py-2 rounded-xl bg-red-600 text-white font-bold border border-red-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] text-xs">
+                            <span>${formatShortDate(d)}</span>
+                            <span>SIN PESAR</span>
+                        </div>`;
+                }
+            }
+            list.innerHTML = html;
+            calculatePrediction();
+        }
+
+        document.getElementById('savePesoBtn').addEventListener('click', () => {
+            const val = parseFloat(document.getElementById('pesoInput').value);
+            if (isNaN(val) || val <= 0) return showToast('Ingresa un peso válido');
+            state.pesos[activeDate] = val;
+            saveState();
+            renderPeso();
+            showToast(`Peso guardado: ${val.toFixed(1)} kg`);
+        });
+
+        document.getElementById('deletePesoBtn').addEventListener('click', () => {
+            delete state.pesos[activeDate];
+            saveState();
+            renderPeso();
+            showToast('Registro de peso borrado');
+        });
+
+        predictDateInput.addEventListener('change', calculatePrediction);
+
+        // ==================== RENDER: AGUA ====================
+        function renderAgua() {
+            document.getElementById('aguaActiveDateLabel').textContent = formatShortDate(activeDate);
+            const count = state.agua[activeDate] || 0;
+            const goal = 4;
+            document.getElementById('aguaCountDisplay').textContent = `${count} / ${goal}`;
+            document.getElementById('aguaLitersLabel').textContent = `${count.toFixed(1)} L tomados`;
+
+            // Actualizar nivel del termo gigante completo
+            const pct = Math.min(100, (count / goal) * 100);
+            const fullWater = document.getElementById('fullThermosWater');
+            if (fullWater) fullWater.style.height = `${pct}%`;
+
+            // Historial con barra líquida
+            const list = document.getElementById('aguaHistoryList');
+            const today = getTodayStr();
+            let html = '';
+            for (let i = 0; i < 14; i++) {
+                const d = shiftDate(today, -i);
+                const c = state.agua[d] || 0;
+                const barPct = Math.min(100, (c / goal) * 100);
+                html += `
+                    <div onclick="setActiveDate('${d}')" class="cursor-pointer relative overflow-hidden rounded-xl bg-[#262421] border border-[#12110f] px-3 py-2 flex items-center justify-between text-xs text-white">
+                        <div class="water-bar-fill absolute left-0 top-0 bottom-0 opacity-65 transition-all duration-300" style="width: ${barPct}%"></div>
+                        <span class="relative z-10 font-medium">${formatShortDate(d)}</span>
+                        <span class="relative z-10 font-bold">${c} / ${goal} L</span>
+                    </div>`;
+            }
+            list.innerHTML = html;
+        }
+
+        document.getElementById('aguaPlusBtn').addEventListener('click', () => {
+            state.agua[activeDate] = (state.agua[activeDate] || 0) + 1;
+            saveState();
+            renderAgua();
+            showToast('+1L Mountain Gear');
+        });
+
+        document.getElementById('aguaMinusBtn').addEventListener('click', () => {
+            state.agua[activeDate] = Math.max(0, (state.agua[activeDate] || 0) - 1);
+            saveState();
+            renderAgua();
+        });
+
+        // ==================== INICIALIZACIÓN ====================
+        function renderAll() {
+            renderComidas();
+            renderPeso();
+            renderAgua();
+        }
+
+        renderAll();
+    </script>
+</body>
+</html>

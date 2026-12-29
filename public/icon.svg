@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c3138" />
+      <stop offset="100%" stop-color="#14171c" />
+    </linearGradient>
+    <radialGradient id="plateRim" cx="35%" cy="25%" r="80%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="55%" stop-color="#ece7df" />
+      <stop offset="100%" stop-color="#d2cabf" />
+    </radialGradient>
+    <radialGradient id="plateWell" cx="60%" cy="65%" r="75%">
+      <stop offset="0%" stop-color="#fdfbf7" />
+      <stop offset="100%" stop-color="#ded7cc" />
+    </radialGradient>
+    <linearGradient id="dropGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7fe0ff" />
+      <stop offset="100%" stop-color="#2b95d6" />
+    </linearGradient>
+  </defs>
+  <!-- Full-bleed background for crisp iOS/maskable home screen cropping -->
+  <rect width="512" height="512" fill="url(#bg)" />
+  <!-- Alabaster ceramic plate ring -->
+  <circle cx="256" cy="256" r="146" fill="url(#plateRim)" />
+  <circle cx="256" cy="256" r="112" fill="url(#plateWell)" />
+  <!-- Minimalist habit/weight arc -->
+  <circle
+    cx="256"
+    cy="256"
+    r="92"
+    fill="none"
+    stroke="#4a3827"
+    stroke-width="14"
+    stroke-linecap="round"
+    stroke-dasharray="430 160"
+    transform="rotate(-90 256 256)"
+    opacity="0.9"
+  />
+  <!-- Center cerulean water droplet -->
+  <path
+    d="M256 196 C256 196 212 246 212 276 C212 300.3 231.7 320 256 320 C280.3 320 300 300.3 300 276 C300 246 256 196 256 196 Z"
+    fill="url(#dropGrad)"
+  />
+  <ellipse cx="242" cy="270" rx="9" ry="18" transform="rotate(-14 242 270)" fill="#ffffff" opacity="0.45" />
+</svg>

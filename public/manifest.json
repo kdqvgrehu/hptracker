@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "HábitosPesoTracker",
+  "short_name": "HábitosPeso",
+  "description": "Registro diario táctil de comidas, peso y agua guardado en el navegador con IndexedDB.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#1f1712",
+  "background_color": "#14171c",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

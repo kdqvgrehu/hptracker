@@ -1,0 +1,6 @@
+{
+  "name": "MyTracker - Control Diario",
+  "description": "Registro diario táctil de comidas, peso y agua con interfaz de hardware skeuomórfico.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,608 @@
+@import "tailwindcss";
+
+/* =========================================================================
+   MYTRACKER iOS — NEUMORFISMO MODERNO TÁCTIL (LUZ CENITAL ÚNICA)
+   Tres mundos físicos propios, sin liquid glass ni calcos:
+   1. Comidas: Mesa de nogal ilustrada + cerámica mate neumórfica cálida
+   2. Peso: Balanza inteligente original sobre piedra mate neumórfica (#E6E8EC)
+   3. Agua: Termo Mountain Gear negro mate + neumorfismo oscuro (#13161B)
+   ========================================================================= */
+
+:root {
+  --font-ui: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  --font-display: "Outfit", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Micro-grano procedural imperceptible para evitar aspecto plástico plano */
+  --grain-silk: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+
+  /* Superficies base neumórficas */
+  --scale-bg: #e6e8ec;
+  --warm-bg: #ece6dc;
+  --dark-bg: #14171c;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+    background-color: #101114;
+    color: #f4f4f5;
+    min-height: 100dvh;
+    letter-spacing: -0.011em;
+  }
+
+  body {
+    background-image:
+      radial-gradient(ellipse 75% 48% at 50% 0%, #22252b 0%, #111316 58%, #090a0c 100%);
+    background-attachment: fixed;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid #2fa89d;
+    outline-offset: 2px;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.9);
+    opacity: 0.65;
+    cursor: pointer;
+  }
+  .date-input-light::-webkit-calendar-picker-indicator {
+    filter: invert(0.18);
+    opacity: 0.68;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+.font-instrument {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-ios-safe {
+  padding-top: max(env(safe-area-inset-top, 0px), 10px);
+}
+.pb-ios-safe {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 14px);
+}
+
+.tap-press {
+  transition:
+    transform 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.14s ease,
+    color 0.14s ease;
+}
+
+/* ==================== MUNDO 1: COMIDAS (MESA DE NOGAL ILUSTRADA) ==================== */
+.world-wood-table {
+  background-color: #6b4e34;
+  background-image:
+    var(--grain-silk),
+    linear-gradient(180deg, rgba(28, 17, 9, 0.24) 0%, rgba(28, 17, 9, 0.04) 24%, rgba(20, 12, 6, 0.32) 100%),
+    url('/src/assets/images/modern_wood_table_1798582408825.jpg'),
+    linear-gradient(120deg, #745539 0%, #523923 100%);
+  background-size: auto, 100% 100%, cover, cover;
+  background-position: center;
+}
+
+/* Plato de cerámica mate alabastro sobre la mesa de nogal */
+.modern-plate {
+  position: relative;
+  background:
+    var(--grain-silk),
+    linear-gradient(155deg, #fbf9f5 0%, #f0ebe3 58%, #dfd8cc 100%);
+  box-shadow:
+    -6px -6px 18px rgba(255, 240, 218, 0.18),
+    10px 16px 32px rgba(24, 13, 5, 0.48),
+    0 2px 5px rgba(24, 13, 5, 0.32),
+    inset 0 2px 3px rgba(255, 255, 255, 0.96),
+    inset 0 -8px 16px rgba(150, 136, 118, 0.22);
+}
+
+.modern-plate-well {
+  background: linear-gradient(155deg, #ece6dc 0%, #f9f6f1 100%);
+  box-shadow:
+    inset 5px 5px 12px rgba(156, 142, 122, 0.26),
+    inset -5px -5px 12px rgba(255, 255, 255, 0.9);
+}
+
+.neu-cutlery {
+  filter: drop-shadow(-3px -2px 5px rgba(255, 240, 218, 0.14))
+    drop-shadow(5px 9px 12px rgba(22, 12, 4, 0.46));
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.plate-dirt-layer {
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Tipografía grabada/pirograbada directamente sobre la tabla de nogal */
+.wood-engraved {
+  color: rgba(34, 20, 9, 0.88);
+  text-shadow:
+    0 1px 0 rgba(255, 224, 182, 0.34),
+    0 -0.5px 0 rgba(12, 6, 2, 0.35);
+}
+
+.wood-engraved-muted {
+  color: rgba(38, 23, 11, 0.72);
+  text-shadow: 0 1px 0 rgba(255, 224, 182, 0.28);
+}
+
+.wood-engraved-alert {
+  color: #54140d;
+  text-shadow: 0 1px 0 rgba(255, 198, 184, 0.42);
+}
+
+.wood-seam {
+  height: 2px;
+  border-top: 1px solid rgba(28, 15, 6, 0.42);
+  border-bottom: 1px solid rgba(255, 224, 182, 0.24);
+}
+
+/* Tarjetas neumórficas opacas de cerámica cálida apoyadas en la madera */
+.neu-warm-card {
+  background:
+    var(--grain-silk),
+    linear-gradient(155deg, #f3eee6 0%, #e7e0d4 100%);
+  box-shadow:
+    -3px -3px 10px rgba(255, 240, 218, 0.16),
+    6px 10px 22px rgba(24, 13, 5, 0.34),
+    0 1.5px 3px rgba(24, 13, 5, 0.24),
+    inset 0 1.5px 0 rgba(255, 253, 248, 0.85),
+    inset 0 -2px 4px rgba(145, 132, 114, 0.18);
+  color: #211c16;
+}
+
+.neu-warm-item {
+  background: #ece6dc;
+  box-shadow:
+    -3px -3px 7px rgba(255, 255, 255, 0.72),
+    3px 4px 8px rgba(156, 142, 122, 0.36);
+}
+
+.neu-warm-well {
+  background: #e5ded2;
+  color: #1f1a14;
+  box-shadow:
+    inset 3px 3px 7px rgba(146, 132, 112, 0.38),
+    inset -3px -3px 7px rgba(255, 252, 246, 0.86);
+}
+.neu-warm-well::placeholder {
+  color: #827666;
+}
+
+.neu-warm-btn {
+  cursor: pointer;
+  background: linear-gradient(155deg, #f4efe8 0%, #e4dcd0 100%);
+  color: #231e18;
+  box-shadow:
+    -3px -3px 7px rgba(255, 253, 248, 0.82),
+    3px 4px 8px rgba(142, 128, 108, 0.42);
+}
+.neu-warm-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 3px 3px 6px rgba(142, 128, 108, 0.42),
+    inset -3px -3px 6px rgba(255, 253, 248, 0.82);
+}
+
+.neu-warm-segmented {
+  background: #4d3623;
+  box-shadow:
+    inset 3px 3px 8px rgba(24, 14, 6, 0.6),
+    inset -2px -2px 6px rgba(155, 112, 74, 0.25),
+    0 1px 0 rgba(255, 232, 200, 0.14);
+}
+
+.neu-espresso-btn {
+  cursor: pointer;
+  background: linear-gradient(160deg, #33271e 0%, #1f1711 100%);
+  color: #f8f3ec;
+  box-shadow:
+    -2px -2px 6px rgba(255, 255, 255, 0.6),
+    3px 4px 10px rgba(34, 21, 10, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.neu-espresso-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 3px 3px 7px rgba(0, 0, 0, 0.65);
+}
+
+/* ==================== MUNDO 2: PESO (NEUMORFISMO PURO #E6E8EC) ==================== */
+.world-scale-surface {
+  background-color: var(--scale-bg);
+  background-image:
+    var(--grain-silk),
+    linear-gradient(180deg, #eceef1 0%, #e5e8ec 48%, #dde0e6 100%);
+  color: #1e2126;
+}
+
+/* Extrusión neumórfica clásica de luz cenital-izquierda */
+.neu-scale-card {
+  background: #e6e8ec;
+  box-shadow:
+    -7px -7px 16px rgba(255, 255, 255, 0.92),
+    8px 8px 18px rgba(173, 179, 191, 0.62);
+}
+
+.neu-scale-inset {
+  background: #e6e8ec;
+  box-shadow:
+    inset 5px 5px 11px rgba(171, 177, 189, 0.62),
+    inset -5px -5px 11px rgba(255, 255, 255, 0.94);
+}
+
+.neu-scale-btn {
+  cursor: pointer;
+  background: linear-gradient(145deg, #eceef2 0%, #dfe2e7 100%);
+  color: #22262d;
+  box-shadow:
+    -4px -4px 10px rgba(255, 255, 255, 0.94),
+    5px 5px 12px rgba(171, 177, 189, 0.62);
+}
+.neu-scale-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  background: #e6e8ec;
+  box-shadow:
+    inset 4px 4px 8px rgba(171, 177, 189, 0.64),
+    inset -4px -4px 8px rgba(255, 255, 255, 0.92);
+}
+
+/* Botón primario carbón mate */
+.neu-scale-primary {
+  cursor: pointer;
+  background: linear-gradient(155deg, #2b2f36 0%, #171a1e 100%);
+  color: #f6f7f9;
+  box-shadow:
+    -4px -4px 10px rgba(255, 255, 255, 0.88),
+    5px 6px 14px rgba(24, 28, 36, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.neu-scale-primary:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 3px 3px 8px rgba(0, 0, 0, 0.65);
+}
+
+/* Botón bermellón mate destructivo */
+.neu-vermilion-btn {
+  cursor: pointer;
+  background: linear-gradient(155deg, #e05548 0%, #c1392d 100%);
+  color: #fff8f7;
+  box-shadow:
+    -3px -3px 8px rgba(255, 255, 255, 0.72),
+    4px 5px 12px rgba(182, 52, 40, 0.34),
+    inset 0 1px 0 rgba(255, 224, 220, 0.32);
+}
+.neu-vermilion-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 3px 3px 8px rgba(84, 16, 10, 0.52);
+}
+
+/* Plataforma física de balanza de baño inteligente (diseño original) */
+.scale-platform {
+  background:
+    var(--grain-silk),
+    linear-gradient(155deg, #eef0f3 0%, #e1e4e9 100%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    -10px -10px 24px rgba(255, 255, 255, 0.96),
+    12px 14px 28px rgba(164, 171, 184, 0.68),
+    inset 0 2px 3px rgba(255, 255, 255, 0.9);
+}
+
+/* Almohadillas conductoras metálicas sutiles de balanza real */
+.scale-electrode {
+  background: linear-gradient(145deg, #cfd4dc 0%, #e8ebf0 100%);
+  box-shadow:
+    inset 2px 2px 5px rgba(145, 152, 166, 0.45),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.9);
+}
+
+/* Ventana LED/OLED oscura incrustada en la balanza (estilo Withings/Xiaomi) */
+.scale-led-window {
+  background:
+    linear-gradient(162deg, rgba(255, 255, 255, 0.08) 0%, transparent 40%),
+    linear-gradient(180deg, #16191e 0%, #0e1013 100%);
+  box-shadow:
+    inset 0 5px 14px rgba(0, 0, 0, 0.88),
+    inset 0 1px 2px rgba(0, 0, 0, 0.95),
+    -2px -2px 6px rgba(255, 255, 255, 0.9),
+    2px 2px 6px rgba(162, 168, 180, 0.55);
+  color: #f6f9fb;
+}
+
+.scale-missing-row {
+  background: linear-gradient(155deg, #dc4e41 0%, #c1392d 100%);
+  color: #fff8f7;
+  box-shadow:
+    -3px -3px 7px rgba(255, 255, 255, 0.62),
+    4px 5px 10px rgba(168, 44, 34, 0.28),
+    inset 0 1px 0 rgba(255, 224, 220, 0.24);
+}
+
+/* ==================== MUNDO 3: AGUA (TERMO MOUNTAIN GEAR + NEUMORFISMO OSCURO) ==================== */
+.world-thermos-stage {
+  background-color: var(--dark-bg);
+  background-image:
+    var(--grain-silk),
+    radial-gradient(ellipse 85% 36% at 50% 0%, rgba(72, 122, 152, 0.16) 0%, rgba(20, 23, 28, 0.4) 50%, #121419 100%),
+    linear-gradient(180deg, #181b21 0%, #121419 100%);
+  color: #f2f4f7;
+}
+
+.neu-dark-card {
+  background: #171a20;
+  box-shadow:
+    -6px -6px 14px rgba(255, 255, 255, 0.032),
+    8px 8px 18px rgba(0, 0, 0, 0.62);
+}
+
+.neu-dark-well {
+  background: #14171c;
+  box-shadow:
+    inset 4px 4px 9px rgba(0, 0, 0, 0.72),
+    inset -3px -3px 8px rgba(255, 255, 255, 0.04);
+}
+
+.neu-dark-btn {
+  cursor: pointer;
+  background: linear-gradient(145deg, #1e222a 0%, #14171c 100%);
+  color: #f1f4f8;
+  box-shadow:
+    -4px -4px 10px rgba(255, 255, 255, 0.04),
+    5px 6px 12px rgba(0, 0, 0, 0.65);
+}
+.neu-dark-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  background: #15181e;
+  box-shadow:
+    inset 4px 4px 8px rgba(0, 0, 0, 0.78),
+    inset -3px -3px 7px rgba(255, 255, 255, 0.04);
+}
+
+.mg-handle-arch {
+  background-image:
+    var(--grain-silk),
+    linear-gradient(90deg, #121417 0%, #34383f 22%, #1d2024 50%, #32363d 78%, #101215 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top-color: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.55),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.18),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.68);
+}
+
+.mg-handle-cutout {
+  background: #15181d;
+  box-shadow:
+    inset 0 4px 10px rgba(0, 0, 0, 0.84),
+    0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.mg-lid-base {
+  background-image:
+    var(--grain-silk),
+    linear-gradient(90deg, #121416 0%, #2c3036 22%, #3a3f46 32%, #1f2226 56%, #141619 84%, #272b30 94%, #0f1113 100%);
+  border: 1px solid rgba(0, 0, 0, 0.72);
+  border-top-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.62),
+    inset 0 1px 1px rgba(255, 255, 255, 0.16),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.72);
+}
+
+.mg-steel-ring {
+  background-image:
+    var(--grain-silk),
+    linear-gradient(
+      90deg,
+      #585c63 0%,
+      #9da2a9 13%,
+      #dfe3e7 24%,
+      #c2c7cd 36%,
+      #777c84 60%,
+      #555960 80%,
+      #a8adb4 92%,
+      #54585e 100%
+    );
+  border-top: 1px solid rgba(255, 255, 255, 0.48);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.55);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.48);
+}
+
+.mg-bottle-shoulder {
+  background-image:
+    var(--grain-silk),
+    radial-gradient(ellipse 95% 100% at 22% 90%, rgba(255, 255, 255, 0.18) 0%, transparent 48%),
+    linear-gradient(
+      90deg,
+      #16181b 0%,
+      #33373d 12%,
+      #484d55 18%,
+      #22252a 32%,
+      #17191d 64%,
+      #2b2f35 90%,
+      #141618 100%
+    );
+  box-shadow:
+    inset 0 4px 10px rgba(255, 255, 255, 0.08),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.35);
+}
+
+.mg-bottle-body {
+  position: relative;
+  background-image:
+    var(--grain-silk),
+    linear-gradient(
+      90deg,
+      #141619 0%,
+      #2d3137 9%,
+      #41464d 15%,
+      #23262b 26%,
+      #17191d 52%,
+      #14161a 74%,
+      #25292e 89%,
+      #31353c 95%,
+      #131518 100%
+    );
+  border-left: 1px solid rgba(255, 255, 255, 0.07);
+  border-right: 1px solid rgba(0, 0, 0, 0.65);
+  box-shadow:
+    0 28px 56px rgba(0, 0, 0, 0.72),
+    inset 0 -10px 24px rgba(0, 0, 0, 0.65);
+}
+
+.mg-liquid {
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.3) 14%,
+      rgba(255, 255, 255, 0.04) 30%,
+      transparent 66%,
+      rgba(0, 20, 42, 0.42) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(122, 224, 250, 0.9) 0%,
+      rgba(45, 168, 218, 0.85) 38%,
+      rgba(19, 108, 162, 0.9) 80%,
+      rgba(10, 56, 92, 0.96) 100%
+    );
+  box-shadow:
+    inset 0 1.5px 0 rgba(232, 252, 255, 0.92),
+    0 -14px 36px rgba(64, 198, 240, 0.38);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: bottom;
+}
+
+.mg-meniscus {
+  background: radial-gradient(
+    ellipse 55% 100% at 32% 50%,
+    rgba(242, 253, 255, 0.95) 0%,
+    rgba(116, 218, 248, 0.58) 54%,
+    transparent 100%
+  );
+  box-shadow: 0 0 10px rgba(102, 214, 248, 0.65);
+}
+
+.mg-readout-inset {
+  background: linear-gradient(180deg, #101318 0%, #171b22 100%);
+  box-shadow:
+    inset 4px 4px 12px rgba(0, 0, 0, 0.82),
+    inset -3px -3px 10px rgba(255, 255, 255, 0.04),
+    0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.btn-pearl {
+  cursor: pointer;
+  background: linear-gradient(145deg, #f8f9fb 0%, #e1e4e9 100%);
+  color: #15181d;
+  box-shadow:
+    -3px -3px 8px rgba(255, 255, 255, 0.1),
+    5px 7px 14px rgba(0, 0, 0, 0.58),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+}
+.btn-pearl:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: inset 3px 3px 7px rgba(110, 118, 130, 0.45);
+}
+
+.mg-history-fill {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, transparent 55%),
+    linear-gradient(90deg, #1979a8 0%, #48c3ea 100%);
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: left;
+}
+
+/* ==================== DOCK INFERIOR NEUMÓRFICO (NO LIQUID GLASS) ==================== */
+.neu-dock-warm {
+  background: linear-gradient(180deg, #f2ece3 0%, #e5ddd0 100%);
+  box-shadow:
+    0 12px 28px rgba(18, 10, 4, 0.42),
+    0 2px 5px rgba(18, 10, 4, 0.28),
+    inset 0 1.5px 0 rgba(255, 253, 248, 0.92),
+    inset 0 -2px 4px rgba(138, 124, 104, 0.2);
+}
+
+.neu-dock-light {
+  background: #e6e8ec;
+  box-shadow:
+    -6px -6px 14px rgba(255, 255, 255, 0.92),
+    8px 10px 22px rgba(162, 169, 182, 0.65);
+}
+
+.neu-dock-dark {
+  background: #171a20;
+  box-shadow:
+    -5px -5px 14px rgba(255, 255, 255, 0.03),
+    8px 12px 26px rgba(0, 0, 0, 0.72);
+}
+
+/* Burbujas sutiles */
+@keyframes mg-bubble-rise {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.4;
+  }
+  80% {
+    opacity: 0.2;
+  }
+  100% {
+    transform: translateY(-90px) scale(1.08);
+    opacity: 0;
+  }
+}
+.mg-bubble {
+  animation: mg-bubble-rise 5s ease-in infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-bubble {
+    animation: none;
+    opacity: 0.16;
+  }
+  .mg-liquid,
+  .mg-history-fill,
+  .tap-press {
+    transition: none;
+  }
+}
+
+.ios-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.ios-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.ios-scroll::-webkit-scrollbar-thumb {
+  background: rgba(128, 134, 144, 0.32);
+  border-radius: 9999px;
+}
