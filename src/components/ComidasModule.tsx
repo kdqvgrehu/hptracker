@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Plus, Search, X } from 'lucide-react';
+import { Check, MessageSquarePlus, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import type {
   CatalogMeal,
   CategoryFilter,
@@ -16,7 +16,10 @@ interface ComidasModuleProps {
   onCategoryChange: (cat: CategoryFilter) => void;
   onAddMealToDay: (id: string, comment: string) => void;
   onRemoveMealFromDay: (uid: string) => void;
+  onUpdateMealComment: (uid: string, comment: string) => void;
   onCreateCatalogMeal: (name: string, cals: number, category: MealCategory) => void;
+  onUpdateCatalogMeal: (id: string, name: string, cals: number, category: MealCategory) => void;
+  onDeleteCatalogMeal: (id: string) => void;
 }
 
 const FILTER_OPTIONS: { id: CategoryFilter; label: string }[] = [
@@ -34,13 +37,26 @@ export function ComidasModule({
   onCategoryChange,
   onAddMealToDay,
   onRemoveMealFromDay,
+  onUpdateMealComment,
   onCreateCatalogMeal,
+  onUpdateCatalogMeal,
+  onDeleteCatalogMeal,
 }: ComidasModuleProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [commentInput, setCommentInput] = useState('');
   const [mealName, setMealName] = useState('');
   const [mealCals, setMealCals] = useState('');
   const [mealCategory, setMealCategory] = useState<MealCategory>('principal');
+
+  // Edición de nota en "Consumido hoy"
+  const [editingNoteUid, setEditingNoteUid] = useState<string | null>(null);
+  const [editingNoteText, setEditingNoteText] = useState('');
+
+  // Edición inline en "Catálogo rápido"
+  const [editingCatalogId, setEditingCatalogId] = useState<string | null>(null);
+  const [editCatName, setEditCatName] = useState('');
+  const [editCatCals, setEditCatCals] = useState('');
+  const [editCatCategory, setEditCatCategory] = useState<MealCategory>('principal');
 
   const totalCals = mealsToday.reduce((sum, item) => sum + (Number(item.cals) || 0), 0);
   const normalizedSearch = searchQuery.trim().toLowerCase();
@@ -89,6 +105,40 @@ export function ComidasModule({
     onCreateCatalogMeal(trimmed, Number(mealCals) || 0, mealCategory);
     setMealName('');
     setMealCals('');
+  };
+
+  const startEditNote = (item: LoggedMeal) => {
+    setEditingNoteUid(item.uid);
+    setEditingNoteText(item.comment || '');
+  };
+
+  const saveEditNote = (uid: string) => {
+    onUpdateMealComment(uid, editingNoteText.trim());
+    setEditingNoteUid(null);
+    setEditingNoteText('');
+  };
+
+  const cancelEditNote = () => {
+    setEditingNoteUid(null);
+    setEditingNoteText('');
+  };
+
+  const startEditCatalog = (m: CatalogMeal) => {
+    setEditingCatalogId(m.id);
+    setEditCatName(m.name);
+    setEditCatCals(String(m.cals ?? 0));
+    setEditCatCategory(m.category);
+  };
+
+  const saveEditCatalog = (id: string) => {
+    const trimmed = editCatName.trim();
+    if (!trimmed) return;
+    onUpdateCatalogMeal(id, trimmed, Math.max(0, Number(editCatCals) || 0), editCatCategory);
+    setEditingCatalogId(null);
+  };
+
+  const cancelEditCatalog = () => {
+    setEditingCatalogId(null);
   };
 
   return (
@@ -542,36 +592,109 @@ export function ComidasModule({
           </span>
         </div>
 
-        <div className="space-y-2 max-h-48 overflow-y-auto px-1 py-1 ios-scroll">
+        <div className="space-y-2 max-h-64 overflow-y-auto px-1 py-1 ios-scroll">
           {mealsToday.length === 0 ? (
             <p className="text-xs text-[#7c6f5f] text-center py-4">
               Sin comidas registradas este día.
             </p>
           ) : (
-            mealsToday.map((item) => (
-              <div
-                key={item.uid}
-                className="neu-warm-item flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl"
-              >
-                <div className="min-w-0">
-                  <p className="text-[13px] font-semibold text-[#1f1913] truncate">
-                    {item.name}
-                  </p>
-                  <p className="text-[11px] text-[#736656] truncate tabular-nums">
-                    {CATEGORY_LABELS[item.category]} · {item.cals || 0} kcal
-                    {item.comment ? ` · “${item.comment}”` : ''}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onRemoveMealFromDay(item.uid)}
-                  aria-label={`Eliminar ${item.name}`}
-                  className="neu-warm-btn tap-press shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-[#b83d30]"
+            mealsToday.map((item) => {
+              const isEditingNote = editingNoteUid === item.uid;
+              return (
+                <div
+                  key={item.uid}
+                  className="neu-warm-item px-3.5 py-2.5 rounded-2xl space-y-2"
                 >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            ))
+                  <div className="flex items-start justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => (isEditingNote ? cancelEditNote() : startEditNote(item))}
+                      className="min-w-0 flex-1 text-left cursor-pointer"
+                      aria-label={`Editar nota de ${item.name}`}
+                    >
+                      <p className="text-[13px] font-semibold text-[#1f1913] truncate">
+                        {item.name}
+                      </p>
+                      <p className="text-[11px] text-[#736656] tabular-nums">
+                        {CATEGORY_LABELS[item.category]} · {item.cals || 0} kcal
+                      </p>
+                      {item.comment ? (
+                        <p className="text-[11px] text-[#5e4d3b] italic mt-0.5 break-words">
+                          “{item.comment}”
+                        </p>
+                      ) : !isEditingNote ? (
+                        <p className="text-[10px] text-[#9b8d7d] mt-0.5">
+                          + Agregar nota
+                        </p>
+                      ) : null}
+                    </button>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => (isEditingNote ? cancelEditNote() : startEditNote(item))}
+                        aria-label={item.comment ? `Editar nota de ${item.name}` : `Agregar nota a ${item.name}`}
+                        title={item.comment ? 'Editar nota' : 'Agregar nota'}
+                        className={`tap-press w-8 h-8 rounded-full flex items-center justify-center ${
+                          isEditingNote
+                            ? 'neu-espresso-btn'
+                            : 'neu-warm-btn text-[#5e4d3b]'
+                        }`}
+                      >
+                        <MessageSquarePlus className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onRemoveMealFromDay(item.uid)}
+                        aria-label={`Eliminar ${item.name}`}
+                        className="neu-warm-btn tap-press w-8 h-8 rounded-full flex items-center justify-center text-[#b83d30]"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {isEditingNote && (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        saveEditNote(item.uid);
+                      }}
+                      className="space-y-2 pt-0.5"
+                    >
+                      <input
+                        type="text"
+                        autoFocus
+                        value={editingNoteText}
+                        onChange={(e) => setEditingNoteText(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Escape') cancelEditNote();
+                        }}
+                        placeholder="Ej. lo comí por ansiedad, salí a la calle, con mucho aceite..."
+                        aria-label={`Nota para ${item.name}`}
+                        className="neu-warm-well w-full text-xs px-3 py-2 rounded-xl focus:outline-none"
+                      />
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={cancelEditNote}
+                          className="neu-warm-btn tap-press px-3 py-1.5 rounded-xl text-[11px] font-semibold text-[#6b5d4e] min-h-[32px]"
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          type="submit"
+                          className="neu-espresso-btn tap-press px-3 py-1.5 rounded-xl text-[11px] font-semibold flex items-center gap-1 min-h-[32px]"
+                        >
+                          <Check className="w-3 h-3" />
+                          <span>Guardar</span>
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </div>
+              );
+            })
           )}
         </div>
       </div>
@@ -631,33 +754,124 @@ export function ComidasModule({
           className="neu-warm-well w-full text-xs px-3 py-2.5 rounded-xl focus:outline-none"
         />
 
-        <div className="space-y-2 max-h-48 overflow-y-auto px-1 py-1 ios-scroll">
+        <div className="space-y-2 max-h-64 overflow-y-auto px-1 py-1 ios-scroll">
           {filteredCatalog.length === 0 ? (
             <p className="text-xs text-[#7c6f5f] text-center py-3">
               No hay platillos en el catálogo todavía.
             </p>
           ) : (
-            filteredCatalog.map((m) => (
-              <div
-                key={m.id}
-                className="neu-warm-item flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl"
-              >
-                <div className="min-w-0">
-                  <p className="text-[13px] font-semibold text-[#1f1913] truncate">{m.name}</p>
-                  <p className="text-[11px] text-[#736656] tabular-nums">
-                    {CATEGORY_LABELS[m.category]} · {m.cals || 0} kcal
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleAddFromCatalog(m.id)}
-                  className="neu-espresso-btn tap-press shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1 min-h-[38px]"
+            filteredCatalog.map((m) => {
+              const isEditing = editingCatalogId === m.id;
+              return (
+                <div
+                  key={m.id}
+                  className="neu-warm-item px-3.5 py-2.5 rounded-2xl"
                 >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Agregar</span>
-                </button>
-              </div>
-            ))
+                  {isEditing ? (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        saveEditCatalog(m.id);
+                      }}
+                      className="space-y-2"
+                    >
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          required
+                          autoFocus
+                          value={editCatName}
+                          onChange={(e) => setEditCatName(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Escape') cancelEditCatalog();
+                          }}
+                          placeholder="Nombre del platillo"
+                          aria-label="Editar nombre del platillo"
+                          className="neu-warm-well flex-1 min-w-0 text-xs px-3 py-2 rounded-xl focus:outline-none"
+                        />
+                        <input
+                          type="number"
+                          min="0"
+                          value={editCatCals}
+                          onChange={(e) => setEditCatCals(e.target.value)}
+                          placeholder="kcal"
+                          aria-label="Editar calorías"
+                          className="neu-warm-well font-instrument w-20 text-xs px-2.5 py-2 rounded-xl text-right focus:outline-none"
+                        />
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <select
+                          value={editCatCategory}
+                          onChange={(e) => setEditCatCategory(e.target.value as MealCategory)}
+                          aria-label="Editar categoría del platillo"
+                          className="neu-warm-well flex-1 min-w-0 text-xs px-2.5 py-2 rounded-xl focus:outline-none"
+                        >
+                          <option value="principal">Principal</option>
+                          <option value="snack">Snack</option>
+                          <option value="bebida">Bebida</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onDeleteCatalogMeal(m.id);
+                            setEditingCatalogId(null);
+                          }}
+                          aria-label={`Eliminar ${m.name} del catálogo`}
+                          title="Eliminar del catálogo"
+                          className="neu-warm-btn tap-press w-9 h-9 rounded-xl flex items-center justify-center text-[#b83d30] shrink-0"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={cancelEditCatalog}
+                          className="neu-warm-btn tap-press px-3 py-1.5 rounded-xl text-[11px] font-semibold text-[#6b5d4e] min-h-[32px]"
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          type="submit"
+                          className="neu-espresso-btn tap-press px-3 py-1.5 rounded-xl text-[11px] font-semibold flex items-center gap-1 min-h-[32px]"
+                        >
+                          <Check className="w-3 h-3" />
+                          <span>Guardar</span>
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-[13px] font-semibold text-[#1f1913] truncate">{m.name}</p>
+                        <p className="text-[11px] text-[#736656] tabular-nums">
+                          {CATEGORY_LABELS[m.category]} · {m.cals || 0} kcal
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => startEditCatalog(m)}
+                          aria-label={`Editar ${m.name}`}
+                          title="Editar platillo"
+                          className="neu-warm-btn tap-press w-9 h-9 rounded-xl flex items-center justify-center text-[#5e4d3b]"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleAddFromCatalog(m.id)}
+                          className="neu-espresso-btn tap-press px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1 min-h-[38px]"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Agregar</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })
           )}
         </div>
       </div>

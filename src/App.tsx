@@ -160,6 +160,49 @@ export default function App() {
     [showToast]
   );
 
+  const handleUpdateCatalogMeal = useCallback(
+    (id: string, name: string, cals: number, category: MealCategory) => {
+      setState((prev) => ({
+        ...prev,
+        catalogo: prev.catalogo.map((m) =>
+          m.id === id ? { ...m, name, cals, category } : m
+        ),
+      }));
+      showToast('Platillo actualizado');
+    },
+    [showToast]
+  );
+
+  const handleDeleteCatalogMeal = useCallback(
+    (id: string) => {
+      setState((prev) => ({
+        ...prev,
+        catalogo: prev.catalogo.filter((m) => m.id !== id),
+      }));
+      showToast('Platillo eliminado del catálogo');
+    },
+    [showToast]
+  );
+
+  const handleUpdateMealComment = useCallback(
+    (uid: string, comment: string) => {
+      setState((prev) => {
+        const currentDay = prev.comidas[activeDate] || [];
+        return {
+          ...prev,
+          comidas: {
+            ...prev.comidas,
+            [activeDate]: currentDay.map((item) =>
+              item.uid === uid ? { ...item, comment } : item
+            ),
+          },
+        };
+      });
+      showToast(comment ? 'Nota guardada' : 'Nota eliminada');
+    },
+    [activeDate, showToast]
+  );
+
   const handleSavePeso = useCallback(
     (val: number) => {
       if (Number.isNaN(val) || val <= 0) {
@@ -214,22 +257,42 @@ export default function App() {
   const isToday = activeDate === getTodayStr();
   const isLightWorld = activeTab === 'peso';
   const isWarmWorld = activeTab === 'comidas';
-  const worldClass = isWarmWorld
-    ? 'world-wood-table'
-    : isLightWorld
-      ? 'world-scale-surface'
-      : 'world-thermos-stage';
+  const tabIndex = Math.max(
+    0,
+    TABS.findIndex((t) => t.id === activeTab)
+  );
+  const trackTransform = `translate3d(-${tabIndex * (100 / 3)}%, 0, 0)`;
+
+  const handleSelectTab = useCallback((id: TabId) => {
+    setActiveTab(id);
+    if (window.scrollY > 36) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
 
   return (
     <div className="min-h-[100dvh] w-full flex justify-center">
-      <div
-        className={`relative w-full max-w-[430px] min-h-[100dvh] flex flex-col overflow-x-clip shadow-[0_0_80px_rgba(0,0,0,0.55)] ${worldClass}`}
-      >
+      <div className="relative w-full max-w-[430px] min-h-[100dvh] flex flex-col overflow-x-clip shadow-[0_0_80px_rgba(0,0,0,0.55)]">
+        {/* Fondo deslizante sincronizado entre los 3 mundos */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden z-0"
+        >
+          <div
+            className="flex h-full w-[300%] world-slide-track"
+            style={{ transform: trackTransform }}
+          >
+            <div className="w-1/3 h-full shrink-0 world-wood-table" />
+            <div className="w-1/3 h-full shrink-0 world-scale-surface" />
+            <div className="w-1/3 h-full shrink-0 world-thermos-stage" />
+          </div>
+        </div>
+
         {/* Header neumórfico adaptado a cada mundo */}
-        <header className="pt-ios-safe px-4 pt-3 pb-1.5 space-y-2.5 z-20">
+        <header className="relative pt-ios-safe px-4 pt-3 pb-1.5 space-y-2.5 z-20">
           <div className="flex items-center justify-between gap-2">
             <h1
-              className={`font-display text-lg font-semibold tracking-tight truncate ${
+              className={`font-display text-lg font-semibold tracking-tight truncate transition-colors duration-300 ${
                 isLightWorld
                   ? 'text-[#1e2126]'
                   : 'text-[#fbf8f3] [text-shadow:0_1px_4px_rgba(0,0,0,0.4)]'
@@ -269,7 +332,7 @@ export default function App() {
 
           {/* Selector de día neumórfico hundido */}
           <div
-            className={`flex items-center gap-1.5 rounded-2xl p-1.5 ${
+            className={`flex items-center gap-1.5 rounded-2xl p-1.5 transition-[background,box-shadow] duration-300 ${
               isLightWorld
                 ? 'neu-scale-inset'
                 : isWarmWorld
@@ -297,7 +360,7 @@ export default function App() {
               value={activeDate}
               onChange={(e) => handleSetDate(e.target.value)}
               aria-label="Seleccionar fecha"
-              className={`flex-1 min-w-0 font-instrument text-xs font-semibold bg-transparent focus:outline-none text-center px-1 ${
+              className={`flex-1 min-w-0 font-instrument text-xs font-semibold bg-transparent focus:outline-none text-center px-1 transition-colors duration-300 ${
                 isLightWorld ? 'text-[#1e2126] date-input-light' : 'text-[#f8f3eb]'
               }`}
             />
@@ -339,7 +402,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="flex-1">
+        <main className="relative z-10 flex-1 overflow-x-clip">
           {!isHydrated ? (
             <div className="flex items-center justify-center py-24">
               <p
@@ -351,8 +414,19 @@ export default function App() {
               </p>
             </div>
           ) : (
-            <>
-              {activeTab === 'comidas' && (
+            <div
+              className="flex items-start w-[300%] world-slide-track"
+              style={{ transform: trackTransform }}
+            >
+              <div
+                aria-hidden={activeTab !== 'comidas'}
+                inert={activeTab !== 'comidas'}
+                className={`w-1/3 shrink-0 world-panel ${
+                  activeTab === 'comidas'
+                    ? 'opacity-100 scale-100'
+                    : 'opacity-75 scale-[0.985] pointer-events-none max-h-[100dvh] overflow-hidden'
+                }`}
+              >
                 <ComidasModule
                   activeDate={activeDate}
                   mealsToday={state.comidas[activeDate] || []}
@@ -361,11 +435,22 @@ export default function App() {
                   onCategoryChange={setActiveCategory}
                   onAddMealToDay={handleAddMealToDay}
                   onRemoveMealFromDay={handleRemoveMealFromDay}
+                  onUpdateMealComment={handleUpdateMealComment}
                   onCreateCatalogMeal={handleCreateCatalogMeal}
+                  onUpdateCatalogMeal={handleUpdateCatalogMeal}
+                  onDeleteCatalogMeal={handleDeleteCatalogMeal}
                 />
-              )}
+              </div>
 
-              {activeTab === 'peso' && (
+              <div
+                aria-hidden={activeTab !== 'peso'}
+                inert={activeTab !== 'peso'}
+                className={`w-1/3 shrink-0 world-panel ${
+                  activeTab === 'peso'
+                    ? 'opacity-100 scale-100'
+                    : 'opacity-75 scale-[0.985] pointer-events-none max-h-[100dvh] overflow-hidden'
+                }`}
+              >
                 <PesoModule
                   activeDate={activeDate}
                   pesos={state.pesos}
@@ -373,9 +458,17 @@ export default function App() {
                   onSavePeso={handleSavePeso}
                   onDeletePeso={handleDeletePeso}
                 />
-              )}
+              </div>
 
-              {activeTab === 'agua' && (
+              <div
+                aria-hidden={activeTab !== 'agua'}
+                inert={activeTab !== 'agua'}
+                className={`w-1/3 shrink-0 world-panel ${
+                  activeTab === 'agua'
+                    ? 'opacity-100 scale-100'
+                    : 'opacity-75 scale-[0.985] pointer-events-none max-h-[100dvh] overflow-hidden'
+                }`}
+              >
                 <AguaModule
                   activeDate={activeDate}
                   agua={state.agua}
@@ -383,16 +476,16 @@ export default function App() {
                   onIncrement={handleIncrementAgua}
                   onDecrement={handleDecrementAgua}
                 />
-              )}
-            </>
+              </div>
+            </div>
           )}
         </main>
 
-        {/* Barra inferior flotante neumórfica opaca (sin liquid glass) */}
+        {/* Barra inferior flotante neumórfica opaca con indicador deslizante */}
         <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] px-4 pb-ios-safe z-30 pointer-events-none">
           <nav
             aria-label="Navegación principal"
-            className={`pointer-events-auto rounded-full p-1.5 grid grid-cols-3 gap-1.5 ${
+            className={`relative pointer-events-auto rounded-full p-1.5 grid grid-cols-3 ${
               isLightWorld
                 ? 'neu-dock-light'
                 : isWarmWorld
@@ -400,21 +493,34 @@ export default function App() {
                   : 'neu-dock-dark'
             }`}
           >
+            {/* Indicador hundido deslizante */}
+            <div
+              aria-hidden="true"
+              className={`dock-indicator pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-12px)/3)] rounded-full ${
+                isLightWorld
+                  ? 'neu-scale-inset'
+                  : isWarmWorld
+                    ? 'neu-warm-well'
+                    : 'neu-dark-well'
+              }`}
+              style={{ transform: `translate3d(${tabIndex * 100}%, 0, 0)` }}
+            />
+
             {TABS.map(({ id, label, Icon }) => {
               const isActive = activeTab === id;
               return (
                 <button
                   key={id}
                   type="button"
-                  onClick={() => setActiveTab(id)}
+                  onClick={() => handleSelectTab(id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`tap-press rounded-full py-2 px-1 flex flex-col items-center justify-center gap-0.5 min-h-[48px] cursor-pointer ${
+                  className={`relative z-10 tap-press rounded-full py-2 px-1 flex flex-col items-center justify-center gap-0.5 min-h-[48px] cursor-pointer transition-colors duration-300 ${
                     isActive
                       ? isLightWorld
-                        ? 'neu-scale-inset text-[#171a1e]'
+                        ? 'text-[#171a1e]'
                         : isWarmWorld
-                          ? 'neu-warm-well text-[#231b14]'
-                          : 'neu-dark-well text-[#6ed4f2]'
+                          ? 'text-[#231b14]'
+                          : 'text-[#6ed4f2]'
                       : isLightWorld
                         ? 'text-[#6a707c] hover:text-[#1e2126]'
                         : isWarmWorld
